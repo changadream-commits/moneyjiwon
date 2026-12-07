@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지원사업 간편 조회</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 상담 테이블 위의 한 장짜리 체크리스트 — 빠르고 분명하게
+   IDEA: 민원 창구 '자격 확인 서식' 간편본: 위는 몇 칸짜리 질문, 아래는 도장 찍힌 판정
+   PICTURE: 판정 결과 목록(가능성 높음/조건 확인 도장) 자체
+   COLOUR and TYPE: 석회색 바탕, 먹색, 벽돌색 도장, 흰 서식 / Pretendard
+   LAYOUT: 넓으면 질문(좌)·결과(우), 좁으면 위아래 */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5d5750,#a39c93);--panel:light-dark(#fff,#211e1b);--line:light-dark(#cfc9c1,#3a352f);--brick:light-dark(#c8371e,#ff6b4f);--ok:light-dark(#1d6b45,#5fd39a);--soft:light-dark(#f3f1ed,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+a{color:inherit}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{font-size:clamp(26px,3.6vw,38px);font-weight:800;letter-spacing:-.02em}
+.top p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.appbtn{display:inline-flex;align-items:center;margin-top:10px;height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
+.basis{display:inline-block;margin-top:10px;font-size:14px;border:1px solid var(--line);padding:4px 10px;border-radius:999px;background:var(--panel);text-decoration:none}
+</style>
+<header class="band top" style="padding-bottom:6px"><div class="wrap">
+  <h1>지원사업 간편 조회</h1>
+  <p>기본 정보 5가지만 고르고 <b>조회</b>를 누르세요. 정부지원금·정책자금·바우처·세금 혜택과 숨은 혜택을 바로 알려 드립니다. 사업자번호나 개인정보는 필요 없습니다.</p>
+  <span class="basis">기준: 2026년 공고 · 신청 전 공고문 확인</span> <a class="basis" href="#hidden10" style="font-weight:700">숨은 혜택 10선 표 ↓</a> <span id="appBtn"></span>
+</div></header>
+
+<style>
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 1px 0 var(--line)}
+.step{font-size:14px;font-weight:800;color:var(--brick);margin:0 0 8px}
+.req-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end}
+@media(max-width:980px){.req-row{grid-template-columns:repeat(3,minmax(0,1fr))}.req-row .acts{grid-column:1/-1}}
+@media(max-width:560px){.req-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opt-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:560px){.opt-row{grid-template-columns:1fr 1fr}.opt-row .f:first-child{grid-column:1/-1}}
+.f{display:grid;gap:4px}
+.f label{font-size:13px;font-weight:700}
+.f input,.f select{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);width:100%}
+.req{color:var(--brick)}
+.acts{display:flex;gap:8px}
+.btn{height:46px;min-width:120px;padding:0 22px;border:0;border-radius:10px;background:var(--brick);color:#fff;font-weight:800;font-size:18px;cursor:pointer;flex:1}
+.btn3{height:46px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-weight:700;cursor:pointer}
+.btn2{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:600;padding:0 14px;cursor:pointer}
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.more summary{cursor:pointer;font-weight:800;font-size:15px;min-height:40px;display:flex;align-items:center;gap:8px}
+.more summary small{font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:14px}
+.chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip input:focus-visible+span{outline:3px solid var(--brick);outline-offset:2px}
+.calc{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.calc summary{cursor:pointer;font-weight:800;font-size:15px;min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.calc summary small{font-weight:500;color:var(--mute)}
+.calc-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px;align-items:end}@media(max-width:700px){.calc-row{grid-template-columns:1fr 1fr}}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<main class="band" style="padding-top:8px"><div class="wrap">
+<form class="panel" id="form" autocomplete="off">
+  <p class="step">① 필수 정보 5가지</p>
+  <div class="req-row">
+    <div class="f"><label for="region">소재지 <span class="req">*</span></label><select id="region"></select></div>
+    <div class="f"><label for="ind">업종 <span class="req">*</span></label><select id="ind"></select></div>
+    <div class="f"><label for="open">개업 연월 <span class="req">*</span></label><input id="open" type="month"></div>
+    <div class="f"><label for="emp">직원 수 <span class="req">*</span> <small style="font-weight:500;color:var(--mute)">(4대보험 상시근로자)</small></label><input id="emp" type="number" min="0" step="0.5" inputmode="decimal" placeholder="대표 제외"></div>
+    <div class="f"><label for="age">대표 나이 <span class="req">*</span></label><input id="age" type="number" min="15" max="100" inputmode="numeric" placeholder="만 나이"></div>
+    <div class="acts"><button class="btn" type="submit">조회</button><button class="btn3" type="button" id="reset">초기화</button></div>
+  </div>
+  <div class="opt-row">
+    <div class="f"><label for="name">상호 <small style="color:var(--mute);font-weight:500">(선택)</small></label><input id="name" placeholder="예: 한빛식당"></div>
+    <div class="f"><label for="sales">연 매출 (억원)</label><input id="sales" type="number" min="0" step="0.1" inputmode="decimal" placeholder="예: 0.8"></div>
+    <div class="f"><label for="sex">대표 성별</label><select id="sex"><option value="">선택 안 함</option><option value="m">남성</option><option value="f">여성</option></select></div>
+  </div>
+  <details class="calc">
+    <summary>직원 수 계산 도우미 <small>아르바이트·단기직이 있으면 소상공인 기준 인원이 줄어들 수 있어요</small></summary>
+    <div class="calc-row">
+      <div class="f"><label for="cFull">정규·장기 직원</label><input id="cFull" type="number" min="0" inputmode="numeric" placeholder="1명 = 1"></div>
+      <div class="f"><label for="cPt">아르바이트 (월 60시간 이상)</label><input id="cPt" type="number" min="0" inputmode="numeric" placeholder="1명 = 0.5"></div>
+      <div class="f"><label for="cEx">빠지는 인원</label><input id="cEx" type="number" min="0" inputmode="numeric" placeholder="0으로 계산"></div>
+      <div class="f"><label>&nbsp;</label><button type="button" class="btn3" id="cApply">계산해서 넣기</button></div>
+    </div>
+    <p class="hint">빠지는 인원: 대표·임원, 일용근로자, 3개월 이내 계약직, 연구소 연구전담요원, 월 60시간 미만 아르바이트. <b id="cOut"></b></p>
+  </details>
+  <details class="more" id="more" open>
+    <summary>② 해당하는 상황 누르기 <small>선택 · 누를수록 결과가 정확해집니다</small></summary>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="hireNew"><span>직원 채용 계획</span></label>
+      <label class="chip"><input type="checkbox" id="hireYouth"><span>청년(15~34세) 정규직 채용</span></label>
+      <label class="chip"><input type="checkbox" id="online"><span>온라인 판매·광고</span></label>
+      <label class="chip"><input type="checkbox" id="drop"><span>매출 감소·경영 어려움</span></label>
+      <label class="chip"><input type="checkbox" id="growth"><span>2년 연속 매출 10%↑</span></label>
+      <label class="chip"><input type="checkbox" id="highrate"><span>연 7%↑ 고금리 대출 있음</span></label>
+      <label class="chip"><input type="checkbox" id="smartdev"><span>키오스크·테이블오더 도입</span></label>
+      <label class="chip"><input type="checkbox" id="exp"><span>수출·수출 준비</span></label>
+      <label class="chip"><input type="checkbox" id="tech"><span>기술·특허·연구소</span></label>
+      <label class="chip"><input type="checkbox" id="ax"><span>AI·클라우드 도입</span></label>
+      <label class="chip"><input type="checkbox" id="parental"><span>직원 육아휴직 예정</span></label>
+      <label class="chip"><input type="checkbox" id="senior"><span>60세 넘은 직원 계속 고용</span></label>
+      <label class="chip"><input type="checkbox" id="restart"><span>재창업</span></label>
+      <label class="chip"><input type="checkbox" id="closing"><span>폐업·업종 전환 고민</span></label>
+      <label class="chip"><input type="checkbox" id="disabled"><span>장애인 대표</span></label>
+      <label class="chip"><input type="checkbox" id="midlow"><span>대표 중·저신용</span></label>
+      <label class="chip"><input type="checkbox" id="arrears"><span>체납·연체 있음</span></label>
+    </div>
+    <p class="hint">한 번 조회한 뒤에는 항목을 바꾸면 결과가 바로 다시 계산됩니다.</p>
+  </details>
+</form>
+
+<style>
+.sum{background:var(--ink);color:var(--bg);border-radius:14px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.sum h2{font-size:clamp(21px,2.5vw,28px)}
+.sum p{margin:6px 0 0;opacity:.8;font-size:15px}
+.tally{display:flex;gap:18px}.tally div{text-align:center}
+.tally b{display:block;font-size:clamp(28px,4vw,42px);line-height:1}.tally span{font-size:13px;opacity:.8;white-space:nowrap}
+@media(max-width:600px){.sum{grid-template-columns:1fr}}
+.sum .done{opacity:1;color:#ffd166;font-weight:700;margin:0 0 8px;font-size:16px}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,193,60,.95)}100%{box-shadow:0 0 0 16px rgba(255,193,60,0)}}
+.sum.flash{animation:flash .9s ease-out 2}
+.card.chg{outline:3px solid #e8a33a;outline-offset:-2px}
+.chgb{display:inline-block;margin-right:6px;padding:3px 9px;border-radius:999px;background:#e8a33a;color:#1a1200;font-size:12px;font-weight:700;vertical-align:middle}
+.btn.ok{background:#1f7a4d;border-color:#1f7a4d}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#1a1f2b;color:#fff;padding:14px 22px;border-radius:999px;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.toast b{color:#ffd166}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:15px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.card h3{font-size:18px}
+.org{font-size:13px;color:var(--mute);margin-top:2px}
+.stamp{flex:none;font-size:13px;font-weight:800;padding:5px 10px;border:2px solid currentColor;border-radius:6px;transform:rotate(-2deg);white-space:nowrap}
+.stamp.yes{color:var(--ok)}.stamp.maybe{color:var(--brick)}.stamp.no{color:var(--mute)}
+.what{margin:8px 0 0;font-weight:600}
+.find{margin:8px 0 0;font-size:14px;background:light-dark(#fff7e6,#2e2615);border-radius:8px;padding:8px 10px}.find b{font-size:13px;color:var(--mute);margin-right:6px}
+.dl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--soft);font-size:14px}
+.dl b{font-size:13px;color:var(--mute);white-space:nowrap}
+.dd{font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px}
+.dl.urgent{background:light-dark(#fde7e2,#3d1f19)}.dl.urgent .dd{background:var(--brick);color:#fff}.dl.urgent span:last-child{color:var(--brick);font-weight:700}
+.dl.closed{opacity:.75}.dl.closed span:last-child{color:var(--mute)}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.why li{font-size:13px;background:var(--soft);border-radius:6px;padding:3px 8px}
+.card details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.card summary{cursor:pointer;font-weight:700;font-size:15px;min-height:36px;display:flex;align-items:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.cols h4{margin:0 0 4px;font-size:14px;color:var(--mute)}
+.cols ul,.cols ol{margin:0;padding-left:20px;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px}
+.go{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--brick)}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--panel);border-radius:12px;border:1px dashed var(--line)}
+</style>
+<div id="toast" class="toast" role="status" hidden></div>
+<section aria-live="polite" id="results" style="margin-top:22px">
+  <div class="sum" id="sum"></div>
+  <div class="tools"><div class="tabs" id="tabs"></div><span style="flex:1"></span><button class="btn2" type="button" id="copy" hidden>결과 복사</button></div>
+  <div class="cards" id="cards"></div>
+</section>
+</div></main>
+
+<style>
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.sites a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none}
+.sites b{display:block}.sites span{font-size:13px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);max-width:80ch}.note li{margin-bottom:4px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <style>
+.ht{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:28px}
+.ht .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ht h2{font-size:22px}
+.ht p.sub{margin:6px 0 12px;color:var(--mute);font-size:15px}
+.sheetbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--brick);color:#fff;font-weight:700;text-decoration:none}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;background:var(--soft);padding:8px 10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.tbl td{padding:10px;border-top:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-weight:700;min-width:9em}
+.tbl a{color:var(--brick);font-weight:700;white-space:nowrap}
+.find2{font-size:12px;color:var(--mute);margin-top:4px;min-width:12em}.tdl{min-width:9em}.tdl.urgent{color:var(--brick);font-weight:700}.tdl.urgent .dd{background:var(--brick);color:#fff}.tdl.closed{color:var(--mute)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:light-dark(#dcf3e6,#173a28);color:var(--ok)}.pill.chk{background:light-dark(#fde7d6,#43261a);color:var(--brick)}
+@media(max-width:700px){.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:400}}
+</style>
+<div class="ht" id="hidden10">
+  <div class="hd"><h2>숨은 혜택 10선 한눈에 보기</h2><a class="sheetbtn" href="https://claude.ai/artifact/SfT74k6c2gDYM8riZCeWar" target="_blank" rel="noopener">스프레드시트로 열기 (상담 메모) →</a></div>
+  <p class="sub">고객 정보와 상관없이 늘 챙겨 볼 만한, 잘 알려지지 않은 혜택입니다. 고객별 메모는 스프레드시트에 적으세요.</p>
+  <table class="tbl stack"><thead><tr><th>혜택</th><th>신청기한</th><th>분야</th><th>지원 내용</th><th>대상·조건</th><th>신청 방법·마감</th><th>공문·신청</th><th>확인</th></tr></thead><tbody id="htBody"></tbody></table>
+</div>
+  <h2 style="font-size:22px">공식 사이트 바로가기</h2>
+  <div class="sites" id="sites"></div>
+  <ul class="note" style="margin-top:24px">
+    <li>판정은 입력한 정보만으로 한 <b>예상</b>입니다. 실제 선정은 기관 심사로 결정됩니다.</li>
+    <li>소상공인 기준: 소기업(업종별 연매출 10억~120억원 이하) 중 상시근로자가 제조·건설·운수·광업 10명 미만, 그 밖의 업종 5명 미만. 상시근로자에서 대표·임원, 일용, 3개월 이내 계약직, 연구전담요원, 월 60시간 미만 아르바이트는 빠지고 월 60시간 이상 아르바이트는 0.5명으로 셉니다. 매출 기준은 업종을 8가지로 묶어 판정했으니 세부 업종은 소상공인확인서로 확인하세요.</li>
+    <li>각 혜택의 링크는 그 사업의 공식 공고·신청 페이지로 바로 연결됩니다. 공고는 수시로 바뀌니 신청 전 최신 공고를 확인하세요.</li>
+    <li>입력한 정보는 이 화면에서만 쓰이고 어디에도 저장·전송되지 않습니다.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REG=['서울','경기','인천','부산','대구','광주','대전','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
+const IND=['음식점·숙박','도매·소매','제조','건설','운수','광업','정보통신·지식서비스','기타 서비스'];
+$('region').innerHTML='<option value="">선택</option>'+REG.map(r=>`<option>${r}</option>`).join('');
+$('ind').innerHTML='<option value="">선택</option>'+IND.map(r=>`<option>${r}</option>`).join('');
+
+const L={sbiz:['소상공인24','https://www.sbiz24.kr'],kosmes:['중소벤처기업진흥공단','https://www.kosmes.or.kr'],insure:['4대사회보험 정보연계센터','https://www.4insure.or.kr'],work:['고용24','https://www.work24.go.kr'],ks:['K-Startup','https://www.k-startup.go.kr'],biz:['기업마당','https://www.bizinfo.go.kr'],koreg:['신용보증재단중앙회','https://www.koreg.or.kr'],hometax:['홈택스','https://www.hometax.go.kr'],smart:['스마트공장 사업관리시스템','https://www.smart-factory.kr'],voucher:['수출지원기반활용사업','https://www.exportvoucher.com'],wbiz:['여성기업종합정보포털','https://www.wbiz.or.kr'],smtech:['중소기업기술개발사업 종합관리시스템','https://www.smtech.go.kr'],noran:['노란우산','https://www.8899.or.kr']};
+
+// 판정 규칙: ok = yes(가능성 높음) | maybe(조건 확인) | no
+const P=[
+{id:'gen',kw:["소상공인 정책자금"],cat:'정책자금',name:'소상공인 일반경영안정자금',org:'중소벤처기업부 · 소상공인시장진흥공단',what:'운영자금 저금리 융자, 최대 7,000만원 수준(대리대출)',
+ cond:['소상공인기본법상 소상공인(업종별 상시근로자 기준)','국세·지방세 체납, 금융 연체 없음','휴·폐업 상태가 아님'],
+ steps:['소상공인24 회원가입 후 정책자금 신청','온라인 확인서 발급·상담','지정 은행에서 대출 심사·실행'],link:L.sbiz,
+ t:f=>!f.soho?['no',['상시근로자 기준 초과']]:f.arrears?['maybe',['체납·연체가 있으면 제한될 수 있음']]:['yes',['소상공인 요건 충족','업력 무관']]},
+{id:'weak',kw:["소상공인 정책자금", "신용취약"],cat:'정책자금',name:'신용취약소상공인자금',org:'소상공인시장진흥공단',what:'중·저신용 소상공인 직접대출 + 신용관리 교육 연계',
+ cond:['중·저신용 소상공인','소상공인 지식배움터 신용관리 교육 사전 이수'],steps:['지식배움터에서 신용관리 교육 이수','소상공인24에서 신청','공단 지역센터 심사 후 직접대출'],link:L.sbiz,
+ t:f=>!f.soho?['no',['소상공인 아님']]:f.credit==='midlow'?['yes',['중·저신용으로 입력']]:f.credit==='unknown'?['maybe',['신용 점수 확인 필요']]:['no',['고신용으로 입력']]},
+{id:'youthfund',kw:["소상공인 정책자금", "청년고용연계"],cat:'정책자금',name:'청년고용연계자금',org:'소상공인시장진흥공단',what:'청년 대표 또는 청년을 고용한 소상공인 우대 융자',
+ cond:['청년 대표자(만 39세 이하) 또는 청년 근로자 고용 소상공인','세부 요건은 공고문 확인'],steps:['소상공인24에서 자금 공고 확인','청년 고용 증빙(4대보험 가입내역 등) 준비','온라인 신청 후 심사'],link:L.sbiz,
+ t:f=>!f.soho?['no',['소상공인 아님']]:(f.age<=39||f.hireYouth)?['maybe',[f.age<=39?`대표자 만 ${f.age}세`:'청년 채용 계획']]:['no',['청년 대표·청년 고용 해당 없음']]},
+{id:'dis',kw:["장애인기업"],cat:'정책자금',name:'장애인기업지원자금',org:'소상공인시장진흥공단',what:'장애인 대표 소상공인 전용 융자',cond:['대표자가 장애인인 소상공인'],steps:['장애인기업 확인 또는 장애인 증빙 준비','소상공인24에서 신청'],link:L.sbiz,
+ t:f=>f.disabled&&f.soho?['yes',['장애인 대표']]:f.disabled?['maybe',['소상공인 기준 초과 — 중진공 자금 검토']]:['no',['해당 없음']]},
+{id:'re',kw:["재도전", "재창업"],cat:'정책자금',name:'재도전특별자금 / 재창업자금',org:'소진공 · 중진공',what:'폐업 후 재창업자·성실상환자 대상 융자',cond:['과거 폐업 이력이 있는 재창업자','채무조정 성실상환 등 세부 요건'],steps:['재창업 사실·폐업 증빙 준비','소상공인24(소상공인) 또는 중진공(중소기업) 신청'],link:L.sbiz,
+ t:f=>f.restart?['maybe',['재창업으로 입력']]:['no',['재창업 아님']]},
+{id:'start',kw:["중소기업 정책자금", "창업기반"],cat:'정책자금',name:'혁신창업사업화자금 (창업기반지원)',org:'중소벤처기업부 · 중소벤처기업진흥공단',what:'업력 7년 미만 중소기업 시설·운전자금 융자. 대표 만 39세 이하·업력 3년 미만은 청년전용창업자금 별도',
+ cond:['업력 7년 미만 중소기업','일부 업종(유흥·부동산 등) 제외','기술성·사업성 평가'],steps:['중진공 누리집 회원가입·자가진단','온라인 융자 신청','현장 실사·평가 후 대출 결정'],link:L.kosmes,
+ t:f=>f.yrs<7?['yes',[`업력 약 ${f.yrs.toFixed(1)}년`].concat(f.age<=39&&f.yrs<3?['청년전용창업자금 대상 가능']:[])]:['no',['업력 7년 이상']]},
+{id:'emerg',kw:["긴급경영안정", "중소기업 정책자금"],cat:'정책자금',name:'긴급경영안정자금 (중소기업 · 중진공)',org:'중소벤처기업진흥공단',what:'매출 감소·재해 등 일시적 경영애로 기업 긴급 융자',cond:['매출 감소 등 경영애로 사유 증빙','재해 피해는 재해확인증'],steps:['애로 사유 증빙(부가세 신고서 등) 준비','중진공 상시 신청','심사 후 대출'],link:L.kosmes,
+ t:f=>f.drop?['maybe',['매출 감소·경영애로로 입력']]:['no',['경영애로 사유 없음']]},
+{id:'semerg',kw:["긴급경영안정", "소상공인 정책자금"],cat:'정책자금',name:'긴급경영안정자금 (소상공인 · 소진공)',org:'소상공인시장진흥공단',what:'재해 피해 소상공인 최대 1억원(연 2.0%), 일시적 경영애로 소상공인 최대 7,000만원(정책자금 기준금리) — 2026년 공고 기준',
+ cond:['소상공인기본법상 소상공인','재해: 재해확인증 발급','일시적 경영애로: 매출 감소 등 공고에서 정한 기준 충족 (세부 기준은 공고 확인)'],
+ steps:['재해확인증 또는 매출 감소 증빙(부가세 신고서 등) 준비','소상공인24에서 정책자금 신청','공단 심사 후 대출'],link:L.sbiz,
+ t:f=>!f.soho?['no',['소상공인 아님 → 중진공 긴급경영안정자금 확인']]:f.drop?['maybe',['매출 감소·경영애로로 입력','재해 피해면 재해확인증 필요']]:['no',['경영애로 사유 없음']]},
+{id:'growth',kw:["성장기반자금", "혁신성장촉진", "소공인특화"],cat:'정책자금',name:'성장기반자금 (혁신성장촉진 · 소공인특화)',org:'소상공인시장진흥공단',what:'성장 중인 소상공인과 제조 소공인을 위한 운전·시설자금 융자 (시설자금 위주, 한도는 공고 확인)',
+ cond:['혁신성장촉진: 수출 실적, 2년 연속 매출 10% 이상 증가, 스마트공장 도입, 강한소상공인·로컬크리에이터 선정, 직접대출 성실상환 중 하나','소공인특화: 상시근로자 10인 미만 제조업 소공인','시설자금은 실제 투자(견적·세금계산서) 증빙 필요, 목적 외 사용 시 회수'],
+ steps:['해당 요건 증빙(수출실적·2개년 매출 등) 준비','소상공인24에서 정책자금 신청','공단 심사·현장 확인 후 대출'],link:L.sbiz,
+ t:f=>{if(!f.soho)return['no',['소상공인 아님']];const w=[];if(f.growth)w.push('2년 연속 매출 10%↑');if(f.exp)w.push('수출·수출 준비');if(f.ind==='제조')w.push('제조 소공인 → 소공인특화자금');return w.length?['maybe',w]:['no',['성장 요건(매출 증가·수출·제조 등) 해당 없음']]}},
+{id:'refi',kw:["대환대출", "소상공인 정책자금"],cat:'정책자금',name:'소상공인 대환대출',org:'소상공인시장진흥공단',what:'연 7% 이상 고금리 대출(또는 만기연장이 제한되는 은행 대출)을 연 4.5% 고정금리로 전환, 최대 5,000만원 · 최대 10년 분할상환 — 2026년 공고 기준',
+ cond:['중·저신용 소상공인 (대표 NCB 919점 이하)','2025년 6월 30일 이전에 받은 사업자대출 (사업에 쓴 가계대출도 가능)','체납·연체 없음'],
+ steps:['기존 대출 금리·잔액 확인(대출거래약정서)','소상공인24에서 대환대출 신청','협약 은행에서 대출 전환'],link:L.sbiz,
+ t:f=>!f.soho?['no',['소상공인 아님']]:!f.highrate?['no',['고금리 대출 없음으로 입력']]:f.arrears?['maybe',['고금리 대출 있음','체납·연체가 있으면 제한될 수 있음']]:f.credit==='midlow'?['yes',['고금리 대출 있음','중·저신용']]:['maybe',['고금리 대출 있음','신용점수 919점 이하인지 확인']]},
+{id:'local',kw:["특례보증", "육성자금", "육성기금"],cat:'정책자금',name:'지역 신용보증재단 특례보증 · 지자체 육성자금',org:'관할 지역신용보증재단 · 시·도청',what:'보증서 발급으로 은행 대출, 지자체 이자 차액 보전',cond:['관할 지역에 사업장 소재','보증 심사(신용·매출)','지역·회차별 공고 조건'],steps:['기업마당에서 지역 공고 검색','지역신용보증재단 상담 예약(앱·방문)','보증 승인 후 협약 은행 대출'],link:L.koreg,
+ t:f=>['maybe',[`${f.region} 소재`,'지역·회차별 공고 다름']]},
+{id:'duru',kw:["두루누리"],cat:'고용·인건비',name:'두루누리 사회보험료 지원',org:'고용노동부 · 근로복지공단',what:'신규 직원의 국민연금·고용보험료 80% 지원, 최대 36개월',
+ cond:['근로자 10명 미만 사업장','월평균보수 270만원 미만 신규 가입 근로자','근로자 재산·종합소득 기준 충족'],steps:['직원 4대보험 취득신고와 동시에 지원 신청','4대사회보험 정보연계센터 또는 공단 지사 접수','다음 달 고지서에서 자동 차감 (소급 안 됨)'],link:L.insure,
+ t:f=>f.emp>=10?['no',['근로자 10명 이상']]:f.hireNew?['yes',['10명 미만','신규 채용 계획']]:['maybe',['신규 가입 직원만 지원']]},
+{id:'leap',kw:["청년일자리도약"],cat:'고용·인건비',name:'청년일자리도약장려금',org:'고용노동부',what:'청년 정규직 채용 후 6개월 유지 시 기업에 인건비 지원 (수도권 1년 최대 720만원, 비수도권은 우대·청년 근속지원금 추가)',
+ cond:['고용보험 피보험자 5인 이상 우선지원대상기업 (5인 미만은 지식서비스·청년창업 등 특례)','만 15~34세 청년 정규직 채용, 최저임금 이상','채용 전후 인위적 감원 없음'],steps:['채용 후 3개월 이내 고용24에서 참여 신청','운영기관 승인','6개월 고용 유지 후 지원금 신청'],link:L.work,
+ t:f=>!f.hireYouth?['no',['청년 채용 계획 없음']]:f.emp>=5?['yes',['5인 이상',f.capital?'수도권형':'비수도권형(우대)']]:['maybe',['5인 미만 — 특례 업종 여부 확인']]},
+{id:'taxemp',kw:[],cat:'세금·공제',name:'통합고용세액공제',org:'국세청',what:'상시근로자 증가 시 1인당 소득·법인세 공제 (청년 등은 더 큼, 최대 3년)',cond:['전년보다 상시근로자 수 증가','공제 후 2년 내 인원 감소 시 추징'],steps:['연말 상시근로자 수 계산','종합소득세·법인세 신고 때 세액공제 신청'],link:L.hometax,
+ t:f=>(f.hireNew||f.hireYouth)?['maybe',['채용 계획 있음','세무사 확인 권장']]:['no',['인원 증가 계획 없음']]},
+{id:'taxstart',kw:[],cat:'세금·공제',name:'창업중소기업 세액감면',org:'국세청 (조세특례제한법 제6조)',what:'창업 후 5년간 소득·법인세 50~100% 감면 (청년 여부·지역·업종에 따라 다름)',cond:['감면 대상 업종으로 창업','수도권과밀억제권역 여부에 따라 감면율 차등','창업 당시 대표 나이로 청년 판정'],steps:['감면 대상 업종 확인','매년 소득·법인세 신고 때 감면 신청'],link:L.hometax,
+ t:f=>f.yrs<5?['maybe',[`업력 약 ${f.yrs.toFixed(1)}년`,'감면율은 세무사 확인']]:['no',['창업 5년 경과']]},
+{id:'noran',kw:["노란우산"],cat:'세금·공제',name:'노란우산공제',org:'중소기업중앙회',what:'대표자 퇴직금 마련 공제, 납입액 소득공제·압류 금지·폐업 시 지급',cond:['소기업·소상공인 대표자','비영리법인 등 일부 제외'],steps:['노란우산 누리집 또는 은행에서 가입','매월 5만~100만원 납입','종합소득세 신고 때 소득공제'],link:L.noran,
+ t:f=>f.emp<50?['yes',['소기업 대표자 가입 가능']]:['maybe',['소기업 매출 기준 확인']]},
+{id:'pkg1',kw:["창업패키지", "초기창업"],cat:'창업·사업화',name:'창업패키지 (초기 단계)',org:'중소벤처기업부 · 창업진흥원',what:'사업화 자금(정부지원금) + 교육·멘토링, 공모·심사 선발',cond:['업력 3년 이내 창업기업 (공고별 상이)','사업계획서 평가·발표 심사'],steps:['K-Startup 공고 확인 (주로 연초)','사업계획서 작성·온라인 접수','서류·발표 평가 후 협약'],link:L.ks,
+ t:f=>f.yrs<3?['maybe',['업력 3년 이내','경쟁 심사형']]:['no',['업력 3년 초과']]},
+{id:'pkg2',kw:["창업패키지", "창업도약"],cat:'창업·사업화',name:'창업패키지 (도약 단계)',org:'중소벤처기업부 · 창업진흥원',what:'업력 3~7년 기업 성장 자금 + 투자·판로 연계',cond:['업력 3년 이상 7년 이내','매출·고용 실적 평가'],steps:['K-Startup 공고 확인','사업계획서 접수','평가 후 협약'],link:L.ks,
+ t:f=>f.yrs>=3&&f.yrs<7?['maybe',['업력 3~7년']]:['no',['업력 구간 아님']]},
+{id:'ycs',kw:["청년창업사관학교"],cat:'창업·사업화',name:'청년창업사관학교',org:'중소벤처기업진흥공단',what:'청년 창업자 사업비·공간·코칭 패키지',cond:['대표 만 39세 이하','업력 3년 이내 (공고 확인)','기술 기반 아이템 우대'],steps:['K-Startup·중진공 공고 확인','신청 후 서류·면접 평가'],link:L.ks,
+ t:f=>f.age<=39&&f.yrs<3?['maybe',[`대표 만 ${f.age}세`,'업력 3년 이내']]:['no',['나이 또는 업력 조건 초과']]},
+{id:'smartstore',kw:["스마트상점", "기술보급"],cat:'바우처',name:'스마트상점 기술보급사업 (키오스크·테이블오더·서빙로봇)',org:'중소벤처기업부 · 소상공인시장진흥공단',what:'키오스크·테이블오더·서빙로봇·사이니지·매장관리 S/W 도입 비용을 국비로 지원 (대출 아님). 일반 소상공인 공급가액의 50%, 우대 대상은 최대 70% — 2026년 공고 기준',
+ cond:['소상공인기본법상 소상공인, 정상 영업 중인 점포','지원 제외 업종 아님','등록된 기술공급기업의 제품만 해당 · 신청서의 도입 이유·활용 계획으로 평가해 선정','자부담분은 사장님 부담 (일반경영안정자금으로 조달 가능)'],
+ steps:['스마트상점 누리집(소진공) 회원가입','도입할 기술·공급기업 선택 후 온라인 신청 (공고 기간 내)','선정 후 공급기업과 계약·설치 → 국비 지급'],link:L.sbiz,
+ t:f=>!f.soho?['no',['소상공인 아님']]:f.smartdev?['maybe',['스마트기기 도입 계획 있음','공고 기간에 신청 · 경쟁 선정']]:['no',['스마트기기 도입 계획 없음으로 입력']]},
+{id:'sme',kw:["소상공인", "스마트상점", "디지털"],cat:'창업·사업화',name:'소상공인 성장·디지털 전환 지원사업',org:'소상공인시장진흥공단',what:'스마트상점·온라인 판로·AI 활용 등 소상공인 지원 (분야별 모집)',cond:['소상공인','사업별 모집 기간·업종 제한'],steps:['소상공인24 지원사업 메뉴 확인','사업별 온라인 신청'],link:L.sbiz,
+ t:f=>f.soho?['maybe',['소상공인 요건 충족']]:['no',['소상공인 아님']]},
+{id:'return',kw:["희망리턴"],cat:'창업·사업화',name:'희망리턴패키지',org:'소상공인시장진흥공단',what:'폐업 예정·폐업 소상공인 점포 철거비·재취업·재창업 지원',cond:['폐업 예정 또는 폐업한 소상공인'],steps:['소상공인24에서 신청','컨설팅·교육 후 지원'],link:L.sbiz,
+ t:f=>f.closing?['maybe',['폐업·전환 고민 중']]:['no',['해당 없음']]},
+{id:'smart',kw:["스마트공장", "스마트 제조", "스마트제조"],cat:'기술·수출',name:'스마트 제조혁신 (스마트공장) 지원',org:'중소벤처기업부',what:'제조 공정 자동화·데이터 솔루션 구축비 일부 지원',cond:['제조업 중소기업','기업 자부담 있음'],steps:['스마트공장 사업관리시스템 공고 확인','공급기업과 사업계획 수립 후 신청'],link:L.smart,
+ t:f=>f.ind==='제조'?['maybe',['제조업']]:['no',['제조업 아님']]},
+{id:'mgmt',kw:["경영안정 바우처"],cat:'바우처',name:'소상공인 경영안정 바우처 (25만원)',org:'중소벤처기업부 · 소상공인시장진흥공단',what:'전기·가스·수도요금, 4대보험료, 차량 연료비 등 고정비에 쓰는 카드 바우처 최대 25만원',
+ cond:['2025년 연매출 0원 초과 1억 400만원 미만','2025년 12월 31일 이전 개업, 현재 영업 중','1인 1사업체만 신청','2026년 신청 마감 12월 18일 18시, 사용 기한 12월 31일'],steps:['경영안정 바우처 누리집(소상공인24 안내)에서 신청','카드사 선택·등록','지정 사용처에서 등록 카드로 결제하면 자동 차감'],link:L.sbiz,
+ t:f=>!f.soho?['no',['소상공인 아님']]:f.sales>=1.04?['no',['연매출 1억 400만원 이상']]:f.openD>new Date('2025-12-31')?['no',['2026년 개업 — 올해 대상 아님']]:['yes',['매출 기준 충족','신청 12/18 마감 임박']]},
+{id:'innov',kw:["혁신바우처"],cat:'바우처',name:'중소기업 혁신바우처',org:'중소벤처기업부',what:'컨설팅·기술지원·마케팅을 바우처로 지원, 기업당 최대 5,000만원 한도',cond:['제조 중소기업','매출 규모 등 공고 요건','기업 자부담 있음'],steps:['혁신바우처 플랫폼에서 수요기업 공고 확인 (주로 연초)','신청·평가','선정 후 수행기관 골라 바우처 사용'],link:['혁신바우처 플랫폼','https://www.mssmiv.com'],
+ t:f=>f.ind==='제조'?['maybe',['제조업','비수도권 인구감소지역 우대']]:['no',['제조업 아님']]},
+{id:'aiv',kw:["AI 바우처", "AI바우처", "통합 바우처", "AX"],cat:'바우처',name:'AI 통합 바우처 (AI·클라우드)',org:'과학기술정보통신부 · 정보통신산업진흥원(NIPA)',what:'AI 솔루션·클라우드 도입 비용 지원 (2026년 소상공인 분과 신설)',cond:['중소·중견기업, 소상공인 등','AI 공급기업과 컨소시엄 구성','사업계획서 평가'],steps:['NIPA 공고 확인','공급기업 풀에서 업체 선택·매칭','공동 신청 후 평가'],link:['정보통신산업진흥원','https://www.nipa.kr'],
+ t:f=>f.ax?['maybe',['AI·클라우드 도입 계획']]:['no',['도입 계획 없음']]},
+{id:'datav',kw:["데이터바우처", "데이터 바우처"],cat:'바우처',name:'데이터바우처',org:'과학기술정보통신부 · 한국데이터산업진흥원',what:'데이터 구매·가공(AI 학습용 등) 비용 지원',cond:['중소기업·소상공인 등','데이터 활용 계획'],steps:['한국데이터산업진흥원 공고 확인 (주로 2~3월)','수요기업 신청·평가'],link:['한국데이터산업진흥원','https://www.kdata.or.kr'],
+ t:f=>f.ax?['maybe',['데이터 활용 계획']]:['no',['도입 계획 없음']]},
+{id:'exp',kw:["수출바우처", "물류바우처", "수출지원기반"],cat:'바우처',name:'수출바우처 · 물류바우처',org:'중소벤처기업부 · 산업통상부',what:'해외 마케팅·인증·통번역·물류비 등을 바우처로 지원 (관세대응 바우처 통합)',cond:['수출 실적 또는 계획이 있는 중소기업','매출 구간별 유형 상이'],steps:['수출지원기반활용사업 누리집 공고 확인 (연중 여러 차수)','신청·평가 후 바우처 발급'],link:L.voucher,
+ t:f=>f.exp?['maybe',['수출·수출 준비']]:['no',['수출 계획 없음']]},
+{id:'rnd',kw:["기술개발", "R&D"],cat:'기술·수출',name:'중소기업 기술개발(R&D) 지원',org:'중소벤처기업부 · KEIT 등',what:'기술개발 과제 출연금 (창업성장기술개발 등)',cond:['기술개발 역량·계획','연구소·전담부서 보유 시 유리'],steps:['SMTECH·KEIT 공고 확인','연구개발계획서 제출·평가'],link:L.smtech,
+ t:f=>f.tech?['maybe',['기술·연구 보유']]:['no',['기술개발 계획 없음']]},
+{id:'women',kw:["여성기업"],cat:'기술·수출',name:'여성기업 확인 · 여성기업 전용 지원',org:'한국여성경제인협회',what:'공공구매 우대, 여성기업 전용 지원사업 참여 자격',cond:['여성이 소유·경영하는 기업'],steps:['여성기업종합정보포털에서 확인서 신청','현장 확인 후 확인서 발급'],link:L.wbiz,
+ t:f=>f.female?['yes',['여성 대표']]:['no',['해당 없음']]}
+];
+
+
+const W24=u=>['고용24 제도 안내',u];
+P.push(
+{id:'empins',cat:'숨은 혜택',name:'자영업자 고용보험료 지원 (대표 본인)',org:'중소벤처기업부 · 소상공인시장진흥공단',what:'대표가 자영업자 고용보험에 가입하면 낸 보험료의 50~80%를 최대 5년 환급, 폐업 시 실업급여 (서울은 20% 추가 지원)',
+ cond:['소상공인 대표 본인이 자영업자 고용보험 가입','신청한 달부터 지원(소급 안 됨)','지원율은 등급·요건에 따라 50~80%'],steps:['근로복지공단 고용·산재 토탈서비스에서 자영업자 고용보험 가입','소상공인24에서 고용보험료 지원 신청','분기별 환급'],link:['소상공인24','https://www.sbiz24.kr'],n:['고용·산재보험 토탈서비스','https://total.comwel.or.kr'],
+ t:f=>f.soho?['yes',['소상공인 대표','폐업 대비 안전망']]:['no',['소상공인 아님']]},
+{id:'flood',cat:'숨은 혜택',name:'풍수해·지진재해보험 보험료 지원',org:'행정안전부 · 지자체',what:'상가·공장의 태풍·호우·지진 등 자연재해 피해 보장, 정부·지자체가 보험료 55~100% 지원 + 가입 시 정책자금 0.1%p 금리 우대',
+ cond:['소상공인 상가·공장 (주택·온실도 가능)','참여 보험사를 통해 가입','지자체별 추가 지원 여부 상이'],steps:['참여 보험사에 가입 상담','지자체 추가 지원(예: 전북 든든보험) 확인','가입 증빙으로 정책자금 금리 우대 활용'],link:['정책브리핑 안내','https://www.korea.kr/multi/visualNewsView.do?newsId=148976325'],
+ t:f=>f.soho?['yes',['소상공인 사업장','가입률이 낮아 놓치기 쉬움']]:['maybe',['중소기업은 지자체 기준 확인']]},
+{id:'seed',cat:'숨은 혜택',name:'푸른씨앗 (중소기업 퇴직연금기금)',org:'고용노동부 · 근로복지공단',what:'직원 퇴직금을 공단 기금으로 적립, 사업주 부담금 10% 지원·수수료 3년 면제 (2026.7월부터 50인 미만, 2027년 100인 미만)',
+ cond:['상시근로자 50인 미만 사업장 (2027년부터 100인 미만)','지원은 저임금 근로자 기준 충족 시','최대 3년 지원'],steps:['근로복지공단 푸른씨앗 온라인 가입','표준계약서로 간편 도입','매월 부담금 납입'],link:['근로복지공단','https://www.comwel.or.kr'],n:['고용노동부 보도자료','https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19175'],
+ t:f=>f.emp>=1&&f.emp<50?['yes',[`직원 ${f.emp}명`,'퇴직금 부담 분산']]:f.emp===0?['no',['직원 없음']]:['no',['50인 이상']]},
+{id:'clean',cat:'숨은 혜택',name:'클린사업장 · 소규모 안전일터 조성지원',org:'고용노동부 · 안전보건공단',what:'떨어짐·끼임·부딪힘 예방 설비 개선비 최대 90%(한도 3,000만원). 스마트 안전장비·환기장치·온열질환 예방장비도 별도 지원',
+ cond:['10인 미만 사업장·50억 미만 건설현장은 90%','50인 미만 제조업 등은 품목별 50~80%','승인 후 구입분만 지원(사후정산)'],steps:['안전보건공단 공고 확인 (주로 1월 접수, 잔여 예산 추가 모집)','온라인 신청 → 현장 확인','승인 후 설비 구입·설치 → 정산'],link:['안전보건공단','https://www.kosha.or.kr'],n:['고용노동부 보도자료','https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19465'],
+ t:f=>f.emp<50&&['제조','건설','광업','운수'].includes(f.ind)?['yes',[f.emp<10?'10인 미만 최대 90%':'50인 미만',f.ind]]:f.emp>=1&&f.emp<50?['maybe',['업종·품목에 따라 해당 (환기장치·온열 장비 등)']]:['no',['해당 없음']]},
+{id:'risk',cat:'숨은 혜택',name:'위험성평가 무료 컨설팅',org:'안전보건공단 · 지자체(서울시 등)',what:'직원 1명이라도 있으면 위험성평가가 의무 (2026년 개정으로 미실시 시 과태료 최대 1,000만원). 50인 미만은 무료 컨설팅 활용 가능',
+ cond:['상시근로자 1명 이상 모든 사업장 의무','지자체·공단 컨설팅은 50인 미만 위주','근로자 참여·결과 공유까지 해야 함'],steps:['안전보건공단 또는 지자체 컨설팅 신청','전문가와 위험요인 점검·평가표 작성','근로자 공유·기록 보관'],link:['안전보건공단','https://www.kosha.or.kr'],n:['서울시 컨설팅 안내','https://mediahub.seoul.go.kr/archives/2017601'],
+ t:f=>f.emp>=1&&f.emp<50?['yes',['직원 있음 → 법적 의무','과태료 예방']]:f.emp>=50?['maybe',['의무 대상, 컨설팅은 별도 확인']]:['no',['직원 없음']]},
+{id:'ads',cat:'숨은 혜택',name:'온라인 광고비 · 온라인 판로 지원',org:'중소벤처기업부 · 한국중소벤처기업유통원 · 지자체',what:'네이버·카카오 검색·플레이스 광고 집행과 1:1 홍보 컨설팅, 상세페이지·라이브커머스·쇼핑몰 입점 지원 (일부 자부담)',
+ cond:['소상공인 (사업별 업종 제한)','판판대로·소상공인24 공고별 모집','지자체(서울 등) 별도 사업 있음'],steps:['판판대로에서 \'온라인 홍보\'·\'온라인판로\' 공고 검색','온라인 신청 → 평가','선정 후 광고 집행·컨설팅'],link:['판판대로','https://www.fanfandaero.kr'],n:['소상공인24 판로 공고','https://www.sbiz24.kr'],
+ t:f=>f.soho&&f.online?['yes',['온라인 판매·광고 희망']]:f.soho?['maybe',['온라인 판매 계획이 있으면 해당']]:['no',['소상공인 대상 사업']]},
+{id:'parent',cat:'숨은 혜택',name:'육아휴직 대체인력 · 업무분담 지원금',org:'고용노동부',what:'육아휴직 공백에 대체인력을 뽑으면 월 최대 140만원(30인 미만), 기존 직원이 나눠 맡으면 업무분담 지원금. 배우자 출산휴가도 2026.7월부터 지원',
+ cond:['우선지원대상기업','육아휴직 등 30일 이상 부여','대체인력 지원금과 업무분담 지원금은 중복 불가'],steps:['대체인력 채용 또는 업무분담자 지정','고용24에서 출산육아기 고용안정장려금 신청','휴직 기간 중 3개월 단위 신청 가능'],link:W24('https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000393'),
+ t:f=>f.parental?['yes',['육아휴직·출산휴가 예정 직원']]:f.emp>=1?['maybe',['육아휴직자가 생기면 해당']]:['no',['직원 없음']]},
+{id:'senior',cat:'숨은 혜택',name:'고령자 계속고용장려금',org:'고용노동부',what:'정년 연장·폐지·정년 후 재고용 시 1인당 월 30만원(비수도권 40만원), 최대 3년',
+ cond:['우선지원대상기업·중견기업','60세 이상 직원 비율 30% 이하','정년 1년 이상 연장/폐지/1년 이상 재고용 중 하나 도입'],steps:['취업규칙 등에 계속고용제도 도입','고용24에서 분기별 신청'],link:W24('https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000320'),
+ t:f=>f.senior?['yes',[f.capital?'수도권 월 30만원':'비수도권 월 40만원']]:['no',['해당 직원 없음']]},
+{id:'ip',cat:'숨은 혜택',name:'특허·상표 출원비 · IP 긴급지원',org:'지식재산처 · 지역지식재산센터',what:'지역지식재산센터에서 특허·상표·디자인 출원, IP 애로 컨설팅, 수출기업 해외출원비(글로벌 IP스타기업) 지원',
+ cond:['본사 소재지 관할 지역지식재산센터로 신청','지자체별 예산·회차 상이','수출기업은 해외출원 별도 지원'],steps:['지역지식재산센터 공고 확인','온라인 신청 (www.ripc.org)','선정 후 출원 진행'],link:['지역지식재산센터','https://www.ripc.org'],
+ t:f=>f.tech||f.exp?['maybe',[f.exp?'수출 → 해외출원 지원':'기술·특허 보유']]:['maybe',['상표·브랜드 등록이 필요하면 해당']]},
+{id:'injury',cat:'숨은 혜택',name:'사업주 본인 산재보험 가입 지원 (지자체)',org:'근로복지공단 · 서울시 등 지자체',what:'대표 본인도 산재보험에 가입할 수 있고, 서울시는 보험료의 30~50%를 지원',
+ cond:['중소기업 사업주 산재보험 가입','지자체별 지원 여부 상이 (서울 확인)'],steps:['근로복지공단 토탈서비스에서 사업주 산재보험 가입','지자체 지원 신청'],link:['고용·산재보험 토탈서비스','https://total.comwel.or.kr'],n:['서울시 안내','https://news.seoul.go.kr/economy/archives/category/nationaleconomy-news_c1/supermarket_c1/safetynet'],
+ t:f=>f.region==='서울'&&f.soho?['yes',['서울 소상공인 → 30~50% 지원']]:f.soho?['maybe',['우리 지자체 지원 여부 확인']]:['no',['소상공인 대상']]}
+);
+
+const HD={
+ ads:{doc:['판판대로 지원사업 공고','https://www.fanfandaero.kr'],apply:['판판대로 신청','https://www.fanfandaero.kr'],find:"판판대로 → 지원사업 공고 → '온라인 홍보' 검색 → 「2026 소상공인 온라인 홍보 지원사업」(접수 11/26~12/10)"},
+ risk:{doc:['위험성평가 개정사항 안내 (고용노동부)','https://moel.go.kr/local/goyang/news/notice/noticeView.do?bbs_seq=20260800297'],apply:['서울시 무료 컨설팅 모집 공고','https://mediahub.seoul.go.kr/archives/2017601'],find:'공고 첨부파일에서 개정 내용 확인 · 다른 지역은 관할 지자체·안전보건공단 문의'},
+ clean:{doc:['2026 소규모 특화 안전일터 보도자료','https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19465'],apply:['안전보건공단','https://www.kosha.or.kr'],find:"공단 누리집 공고에서 '소규모 특화 안전일터'·'안전동행' 검색"},
+ flood:{doc:['행정안전부 보도자료 (2026.11.22)','https://eiec.kdi.re.kr/policy/materialView.do?num=289945'],apply:['정책브리핑 가입 안내','https://www.korea.kr/multi/visualNewsView.do?newsId=148976325'],find:'가입 문의 ☎044-205-5900~6 · 참여 보험사를 통해 가입'},
+ empins:{doc:['제도 설명 (법제처 생활법령)','https://www.easylaw.go.kr/CSA/template/hwp/csm/1973/3-1-2-4/parsed/content.view.html'],apply:['소상공인24 신청','https://www.sbiz24.kr'],find:"소상공인24 로그인 → 지원사업신청 → 소진공 공고 조회 → '고용보험료 지원' 검색"},
+ seed:{doc:['푸른씨앗 확대 보도자료 (고용노동부)','https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19175'],apply:['근로복지공단','https://www.comwel.or.kr'],find:'상담 ☎1661-0075'},
+ parent:{doc:['출산육아기 고용안정장려금 제도 안내 (고용24)','https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000393'],apply:['고용24 신청','https://www.work24.go.kr'],find:'고용24 → 기업 → 지원금 신청'},
+ senior:{doc:['고령자 계속고용장려금 제도 안내 (고용24)','https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000320'],apply:['고용24 신청','https://www.work24.go.kr'],find:'고용24 → 기업 → 지원금 신청 (분기별)'},
+ ip:{doc:['지역지식재산 지원 안내 (지식재산처)','https://www.kipo.go.kr/ko/kpoContentView.do?menuCd=SCD0200324'],apply:['지역지식재산센터 사업관리시스템','https://pms.ripc.org'],find:'pms.ripc.org → 지원사업공고 → 본사 소재지 관할 센터 공고 선택'},
+ injury:{doc:['서울시 사업주 산재보험 지원 안내','https://news.seoul.go.kr/economy/archives/category/nationaleconomy-news_c1/supermarket_c1/safetynet'],apply:['고용·산재보험 토탈서비스','https://total.comwel.or.kr'],find:'토탈서비스에서 중소기업 사업주 산재보험 가입 후 지자체 지원 신청'}};
+
+const FUND=['2026년분 12월 31일까지 (예산 소진 시 조기 마감) · 2027년 공고는 연말~연초','2026-12-31'],PKG=['주로 1~3월 공고 · 2026년분 마감, 2027년 공고 대기',null],TAX=['소득세 5월·법인세 3월 신고 때 신청',null];
+const DL={smartstore:['2026년분 마감 (1차 3~4월, 추가 모집 9월 30일 마감) · 2027년 공고 대기 (주로 상반기)',null],gen:FUND,semerg:FUND,growth:FUND,refi:FUND,weak:FUND,youthfund:FUND,dis:FUND,re:FUND,
+ start:['예산 소진 시까지 수시 접수 · 2027년 계획은 연초 공고',null],emerg:['예산 소진 시까지 수시 접수',null],local:['지역·회차별 상이 (기업마당에서 확인)',null],
+ duru:['상시 (신청한 달부터 지원, 소급 안 됨)',null],leap:['2026년 12월까지 상시 (예산 소진 시 조기 마감) · 채용 후 3개월 안에 참여 신청','2026-12-31'],
+ mgmt:['2026년 12월 18일 18시 마감 · 사용은 12월 31일까지','2026-12-18'],
+ innov:['주로 연초 공고 · 2026년분 마감, 2027년 공고 대기',null],aiv:['2026년분 마감 (3월 공고) · 2027년 공고 대기',null],datav:['2026년분 마감 (2월 공고) · 2027년 공고 대기',null],
+ exp:['연중 여러 차수 모집 (차수별 마감 확인)',null],pkg1:PKG,pkg2:PKG,ycs:PKG,sme:['사업별 공고 (소상공인24 확인)',null],
+ return:['예산 소진 시까지 · 폐업 신고·철거 전에 신청해야 함',null],smart:['주로 연초 통합공고 · 차수별 마감',null],rnd:['연중 차수별 공고',null],
+ women:['상시',null],noran:['상시 가입',null],taxemp:TAX,taxstart:TAX,
+ empins:['2026년 1월 1일~예산 소진 시 · 신청한 달부터 지원 (경기도 1인 소상공인 추가 지원 2차는 12월 31일 18시까지)',null],flood:['연중 가입 (지자체 추가 지원은 예산 소진 시까지)',null],seed:['상시 가입',null],
+ clean:['소규모 안전일터 2026년 공모(1월) 마감 · 안전동행 2차는 12월 31일 마감 · 2027년 1월 공모 예상','2026-12-31'],risk:['법적 의무(기한 없음) · 컨설팅은 공단·지자체 모집 시기 확인',null],
+ ads:['온라인 홍보 지원 4차: 12월 10일 18시 마감','2026-12-10'],parent:['상시 (휴직 기간 중 3개월 단위 신청)',null],senior:['분기별 신청',null],
+ ip:['지역센터별 차수 공고 (주로 상반기)',null],injury:['상시 가입 (지자체 지원은 예산 범위)',null]};
+function dlInfo(id){const d=DL[id];if(!d)return null;const[text,date]=d;let cls='open',badge='';
+ if(date){const[y,m,dd]=date.split('-').map(Number),t0=new Date();t0.setHours(0,0,0,0);const k=Math.round((new Date(y,m-1,dd)-t0)/864e5);
+  if(k<0){cls='closed';badge='마감'}else{badge=k===0?'오늘 마감':`D-${k}`;cls=k<=14?'urgent':'soon'}return{text,badge,cls,days:k}}
+ if(/대기/.test(text))cls='closed';else if(/상시|수시|연중|소진/.test(text))cls='open';else cls='info';return{text,badge:'',cls,days:9999}}
+
+P.forEach(p=>{const h=HD[p.id];if(h){p.link=h.apply;p.n=h.doc;p.find=h.find}else if(p.cat==='숨은 혜택'&&!p.n)p.n=p.link;p.dl=dlInfo(p.id)});
+const CATS=['전체','숨은 혜택','정책자금','고용·인건비','바우처','창업·사업화','세금·공제','기술·수출'];
+const SITES=[['기업마당','부처·지자체 지원사업 공고',L.biz[1]],['소상공인24','소상공인 자금·바우처',L.sbiz[1]],['K-Startup','창업 지원',L.ks[1]],['중소벤처기업진흥공단','중소기업 정책자금',L.kosmes[1]],['고용24','고용장려금',L.work[1]],['보조금24','정부 혜택 조회','https://www.gov.kr'],['혁신바우처 플랫폼','제조 중소기업 바우처','https://www.mssmiv.com'],['신용보증재단중앙회','지역 특례보증',L.koreg[1]]];
+$('sites').innerHTML=SITES.map(s=>`<a href="${s[2]}" target="_blank" rel="noopener"><b>${s[0]}</b><span>${s[1]}</span></a>`).join('');
+
+const REQ=[['region','소재지'],['ind','업종'],['open','개업 연월'],['emp','직원 수'],['age','대표 나이']];
+const SL={'음식점·숙박':[10,10],'도매·소매':[50,50],'제조':[80,120],'건설':[80,80],'운수':[80,80],'광업':[80,80],'정보통신·지식서비스':[30,50],'기타 서비스':[10,30]};
+function read(){const now=new Date(),[y,m]=($('open').value||'').split('-').map(Number),o=new Date(y,(m||1)-1,1),emp=Math.max(0,+$('emp').value||0),slim=SL[$('ind').value]||[10,30],sv=$('sales').value===''?null:+$('sales').value,salesOver=sv!==null&&sv>slim[1],salesGray=sv!==null&&sv>slim[0]&&sv<=slim[1],ind=$('ind').value,region=$('region').value;
+ const big=['제조','건설','운수','광업'].includes(ind);const c=id=>$(id).checked;
+ return{name:$('name').value.trim(),openD:o,yrs:Math.max(0,(now-o)/31557600000),region,ind,emp,sales:$('sales').value===''?0.5:+$('sales').value,salesKnown:$('sales').value!=='',age:+$('age').value,female:$('sex').value==='f',
+  credit:c('midlow')?'midlow':'unknown',disabled:c('disabled'),hireNew:c('hireNew'),hireYouth:c('hireYouth'),drop:c('drop'),growth:c('growth'),highrate:c('highrate'),smartdev:c('smartdev'),exp:c('exp'),tech:c('tech'),ax:c('ax'),restart:c('restart'),closing:c('closing'),arrears:c('arrears'),online:c('online'),parental:c('parental'),senior:c('senior'),soho:emp<(big?10:5)&&!salesOver,sohoNear:!salesOver&&emp>=(big?10:5)&&emp<(big?10:5)+5,sohoLimit:big?10:5,salesOver,salesGray,slim,capital:['서울','경기','인천'].includes(region)}}
+
+const LBL={yes:'가능성 높음',maybe:'조건 확인',no:'해당 안 됨'};
+let res=[],cat='전체',showNo=false,F=null;
+const OLS=['소상공인 정책자금 공고·신청','https://ols.semas.or.kr'],KOS=['중진공 정책자금 융자공고','https://www.kosmes.or.kr/nsh/SH/SBI/SHSBI001M0.do'],KST=['K-Startup 모집 중 공고','https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do'],BIZ=['기업마당 지원사업 공고 목록','https://www.bizinfo.go.kr/web/lay1/bbs/S1T122C128/AS/74/list.do'];
+const NOTICE={smartstore:['기업마당에서 「스마트상점 기술보급사업」 공고 검색','https://www.bizinfo.go.kr/web/lay1/bbs/S1T122C128/AS/74/list.do'],gen:OLS,semerg:OLS,growth:OLS,refi:OLS,weak:OLS,youthfund:OLS,dis:OLS,re:OLS,start:KOS,emerg:KOS,local:BIZ,
+ duru:['두루누리 지원 안내','http://insurancesupport.or.kr/durunuri/intro.php'],
+ leap:['2026 청년일자리도약장려금 지침(고용노동부)','https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261000802'],
+ mgmt:['경영안정 바우처 신청 사이트','https://소상공인경영안정바우처.kr'],
+ innov:['혁신바우처 공고','https://www.mssmiv.com'],aiv:['NIPA 공고','https://www.nipa.kr'],datav:['데이터바우처 공고','https://www.kdata.or.kr'],exp:['수출바우처 공고','https://www.exportvoucher.com'],
+ pkg1:KST,pkg2:KST,ycs:KST,sme:['소상공인24 지원사업 공고','https://www.sbiz24.kr'],return:['소상공인24 희망리턴패키지','https://www.sbiz24.kr'],
+ smart:['스마트공장 사업 공고','https://www.smart-factory.kr'],rnd:['기술개발사업 공고','https://www.smtech.go.kr'],women:['여성기업 확인 안내','https://www.wbiz.or.kr'],
+ noran:['노란우산 가입 안내','https://www.8899.or.kr'],taxemp:['홈택스','https://www.hometax.go.kr'],taxstart:['홈택스','https://www.hometax.go.kr']};
+const notice=r=>r.n||NOTICE[r.id]||BIZ;
+function run(src){const f=F=read();const had=res.length>0,prev=Object.fromEntries(res.map(r=>[r.id,r.ok])),prevN=res.filter(r=>r.ok!=='no').length;res=P.map(p=>{let[ok,why]=p.t(f);
+  if(ok==='no'&&f.sohoNear&&why.some(w=>/소상공인 (아님|대상)|기준 초과/.test(w))){ok='maybe';why=[`직원 ${f.emp}명 → 소상공인 기준(${f.sohoLimit}명 미만) 확인 필요`,'단시간·일용·단기 근로자는 인원에서 빠질 수 있음']}
+  return{...p,ok,why}});
+ const mg=res.find(r=>r.id==='mgmt');if(mg&&mg.ok==='yes'&&!f.salesKnown){mg.ok='maybe';mg.why=['연매출 1억 400만원 미만이면 해당','신청 12/18 마감']}
+ const ord={yes:0,maybe:1,no:2},dd=r=>!r.dl?9999:r.dl.cls==='closed'?99999:r.dl.days;res.sort((a,b)=>ord[a.ok]-ord[b.ok]||dd(a)-dd(b));
+ const y=res.filter(r=>r.ok==='yes').length,m=res.filter(r=>r.ok==='maybe').length;
+ const urg=res.filter(r=>r.ok!=='no'&&r.dl&&r.dl.cls==='urgent');
+ $('sum').innerHTML=`<div><h2>${esc(f.name||'이 사업장')}: 확인할 혜택 ${y+m}개</h2>${urg.length?`<p style="opacity:1;color:#ffb4a3;font-weight:700">마감 임박 ${urg.length}건: ${urg.map(r=>esc(r.name)+' '+esc(r.dl.badge)).join(', ')}</p>`:''}<p>${esc(f.region)} · ${esc(f.ind)} · 업력 약 ${f.yrs.toFixed(1)}년 · 직원 ${f.emp}명 · ${f.salesOver?`중소기업 (연매출이 소기업 기준 ${f.slim[1]}억원 초과)`:f.soho?(f.salesGray?`소상공인 (매출이 업종 세부 기준 ${f.slim[0]}~${f.slim[1]}억원 사이, 확인 필요)`:'소상공인'):f.sohoNear?'소상공인 경계 (인원 산정 확인 필요)':'중소기업'}</p></div><div class="tally"><div><b>${y}</b><span>가능성 높음</span></div><div><b>${m}</b><span>조건 확인</span></div></div>`;
+ res.forEach(r=>{r.chg=had&&prev[r.id]!==undefined&&prev[r.id]!==r.ok});
+ const nChg=res.filter(r=>r.chg).length,d=(y+m)-prevN,tm=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const diff=!had?'':d>0?` · 지난 조회보다 ${d}개 늘어남`:d<0?` · 지난 조회보다 ${-d}개 줄어듦`:nChg?` · ${nChg}개 결과가 바뀜`:' · 결과 변화 없음';
+ const label=src==='change'?'조건 변경 반영':'조회 완료';
+ $('sum').querySelector('div').insertAdjacentHTML('afterbegin',`<p class="done">✓ ${tm} ${label}${esc(diff)}</p>`);
+ const s=$('sum');s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');
+ toast(`✓ ${label} · 확인할 혜택 <b>${y+m}개</b>${esc(diff)}`);
+ $('copy').hidden=false;render()}
+let toastT;function toast(h){const el=$('toast');el.innerHTML=h;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},3000)}
+function render(){
+ $('tabs').innerHTML=CATS.map(c=>{const n=res.filter(r=>r.ok!=='no'&&(c==='전체'||r.cat===c)).length;return`<button type="button" class="tab" data-c="${c}" aria-pressed="${c===cat}">${c} ${n}</button>`}).join('')+`<button type="button" class="tab" id="tgl" aria-pressed="${showNo}">해당 안 됨 보기</button>`;
+ const list=res.filter(r=>(cat==='전체'||r.cat===cat)&&(showNo||r.ok!=='no'));
+ $('cards').innerHTML=list.length?list.map(r=>`<article class="card${r.chg?' chg':''}"><header><div><h3>${esc(r.name)}</h3><div class="org">${esc(r.cat)} · ${esc(r.org)}</div></div><span>${r.chg?'<span class="chgb">바뀜</span>':''}<span class="stamp ${r.ok}">${LBL[r.ok]}</span></span></header><p class="what">${esc(r.what)}</p>${r.dl?`<p class="dl ${r.dl.cls}"><b>신청기한</b>${r.dl.badge?`<span class="dd">${esc(r.dl.badge)}</span>`:''}<span>${esc(r.dl.text)}</span></p>`:''}<ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><details><summary>조건 · 신청 방법 · 공고 보기</summary><div class="cols"><div><h4>자격 조건</h4><ul>${r.cond.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div><div><h4>신청 절차</h4><ol>${r.steps.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div></div>${r.find?`<p class="find"><b>공고 찾는 법</b> ${esc(r.find)}</p>`:''}<div class="links"><a class="go" href="${r.link[1]}" target="_blank" rel="noopener">${esc(r.link[0])} 바로가기 →</a>${notice(r)[1]!==r.link[1]?`<a class="go" href="${notice(r)[1]}" target="_blank" rel="noopener">${r.find?'공문: ':''}${esc(notice(r)[0])} 보기 →</a>`:''}</div></details></article>`).join(''):`<div class="empty">이 분류에 해당하는 항목이 없습니다.</div>`}
+const intro=()=>{$('sum').innerHTML='<div><h2>사업장 정보를 고르고 조회를 눌러 주세요</h2><p>* 표시 항목(소재지·업종·개업 연월·직원 수·대표 나이)만 있으면 됩니다.</p></div>';$('cards').innerHTML='';$('tabs').innerHTML='';$('copy').hidden=true;res=[]};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tgl')showNo=!showNo;else cat=b.dataset.c;render()});
+$('form').addEventListener('submit',e=>{e.preventDefault();const miss=REQ.filter(([id])=>$(id).value==='');
+ if(miss.length){$('sum').innerHTML=`<div><h2>입력이 더 필요합니다</h2><p>${miss.map(x=>x[1]).join(', ')}을(를) 입력해 주세요.</p></div>`;$('cards').innerHTML='';$('tabs').innerHTML='';$(miss[0][0]).focus();return}
+ cat='전체';showNo=false;const b=$('form').querySelector('button[type=submit]');b.disabled=true;b.textContent='조회 중…';
+ setTimeout(()=>{run('submit');b.textContent='✓ 조회 완료';b.classList.add('ok');$('results').scrollIntoView({behavior:'smooth',block:'start'});
+ setTimeout(()=>{b.textContent='조회';b.classList.remove('ok');b.disabled=false},1800)},350)});
+const calc=()=>{const n=(+$('cFull').value||0)+0.5*(+$('cPt').value||0);$('cOut').textContent=`→ 소상공인 기준 상시근로자 ${n}명`;return n};
+['cFull','cPt','cEx'].forEach(id=>$(id).addEventListener('input',calc));
+$('cApply').addEventListener('click',()=>{$('emp').value=calc();$('emp').dispatchEvent(new Event('change',{bubbles:true}))});
+$('form').addEventListener('change',()=>{if(res.length&&!REQ.some(([id])=>$(id).value===''))run('change')});
+$('reset').addEventListener('click',()=>{$('form').reset();intro();window.scrollTo({top:0,behavior:'smooth'})});
+$('copy').addEventListener('click',async()=>{const f=F;const t=[`[지원사업 간편 조회] ${f.name||'사업장'}`,`${f.region}·${f.ind}·업력 ${f.yrs.toFixed(1)}년·직원 ${f.emp}명`,'',...res.filter(r=>r.ok!=='no').map(r=>`■ ${r.name} — ${LBL[r.ok]}\n  ${r.what}${r.dl?`\n  신청기한: ${r.dl.badge?r.dl.badge+' · ':''}${r.dl.text}`:''}\n  신청: ${r.link[1]}`),'',`※ ${new Date().toLocaleDateString('ko-KR')} 조회 · 2026년 공고 기준 예상. 신청 전 공고문 확인 필요`].join('\n');
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='복사됨'}catch(_){$('copy').textContent='복사 실패'}setTimeout(()=>$('copy').textContent='결과 복사',1800)});
+
+const HT=[
+['온라인 광고비 지원','판로·마케팅','네이버·카카오 검색·배너·플레이스 광고 집행 + 1:1 홍보 컨설팅','소상공인',"판판대로에서 '온라인 홍보' 공고 신청. 선정 시 자부담+부가세 55만원. 이번 차수 2026.12.10 18시 마감",'판판대로','https://www.fanfandaero.kr',1],
+['위험성평가 무료 컨설팅','안전','직원 1명 이상이면 위험성평가 의무. 2026년 개정으로 미실시 시 과태료 최대 1,000만원 → 무료 컨설팅으로 대비','상시근로자 1명 이상 (무료 컨설팅은 50인 미만 위주, 서울시 사례 확인)','안전보건공단 또는 지자체 컨설팅 신청','안전보건공단','https://www.kosha.or.kr',0],
+['소규모 안전일터 조성지원 (클린사업장)','안전','떨어짐·끼임·부딪힘 예방 설비 개선비 최대 90%, 한도 3,000만원','10인 미만 사업장, 공사금액 50억원 미만 건설현장','안전보건공단 온라인 신청. 승인 후 구입분만 지원(사후정산)','고용노동부 보도자료','https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19465',1],
+['풍수해·지진재해보험 보험료 지원','보험','보험료 55~100% 정부 지원. 가입 소상공인은 정책자금 금리 0.1%p 우대','소상공인 상가·공장 (주택·온실도 가능)','참여 보험사를 통해 가입. 지자체 추가 지원 확인','정책브리핑 안내','https://www.korea.kr/multi/visualNewsView.do?newsId=148976325',1],
+['자영업자 고용보험료 지원','보험','대표 본인이 낸 고용보험료 50~80%를 최대 5년 환급 (서울 20% 추가)','자영업자 고용보험에 가입한 소상공인 대표','근로복지공단에서 가입 후 소상공인24에서 지원 신청. 신청한 달부터 지원(소급 안 됨)','소상공인24','https://www.sbiz24.kr',1],
+['푸른씨앗 (중소기업 퇴직연금기금)','퇴직연금','사업주 부담금 10% 지원, 수수료 3년 면제','2026년 7월부터 50인 미만 사업장 (2027년부터 100인 미만)','근로복지공단 온라인 가입, 표준계약서로 간편 도입','고용노동부 보도자료','https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19175',1],
+['육아휴직 대체인력·업무분담 지원금','고용','대체인력 채용 시 월 최대 140만원(30인 미만). 배우자 출산휴가 업무분담 지원도 2026.7.1부터','우선지원대상기업, 육아휴직 등 30일 이상 부여','고용24에서 출산육아기 고용안정장려금 신청','고용24 제도 안내','https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000393',1],
+['고령자 계속고용장려금','고용','계속 고용 1인당 월 30만원 (비수도권 40만원), 최대 3년','우선지원대상기업·중견기업, 60세 이상 비율 30% 이하, 정년연장·폐지·재고용 중 하나 도입','고용24에서 분기별 신청','고용24 제도 안내','https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000320',1],
+['특허·상표 IP 지원','지식재산','IP 애로 상담·맞춤형 컨설팅, 출원 지원, 수출기업 해외출원비','중소기업 (본사 소재지 관할 지역지식재산센터)','지역지식재산센터 공고 확인 후 온라인 신청','지역지식재산센터','https://www.ripc.org',1],
+['사업주 본인 산재보험 가입 지원','보험','서울시는 사업주 산재보험료 30~50% 지원','중소기업 사업주 산재보험 가입자 (서울 외 지역은 지자체 확인)','근로복지공단에서 가입 후 지자체 지원 신청','고용·산재보험 토탈서비스','https://total.comwel.or.kr',0]];
+const HL=['혜택','분야','지원 내용','대상·조건','신청 방법·마감','링크','확인'];
+const HID=['ads','risk','clean','flood','empins','seed','parent','senior','ip','injury'];
+$('htBody').innerHTML=HT.map((r,ix)=>{const d=dlInfo(HID[ix]);return `<tr><td data-l="혜택">${esc(r[0])}</td><td data-l="신청기한" class="tdl ${d?d.cls:''}">${d&&d.badge?`<span class="dd">${esc(d.badge)}</span> `:''}${esc(d?d.text:'')}</td>${[r[1],r[2],r[3],r[4]].map((v,i)=>`<td data-l="${HL[i+1]}">${esc(v)}</td>`).join('')}<td data-l="공문·신청">${(h=>`<a href="${h.doc[1]}" target="_blank" rel="noopener">공문 보기 →</a><br><a href="${h.apply[1]}" target="_blank" rel="noopener">신청하기 →</a><div class="find2">${esc(h.find)}</div>`)(HD[HID[ix]])}</td><td data-l="확인"><span class="pill ${r[7]?'ok':'chk'}">${r[7]?'확인됨':'확인 필요'}</span></td></tr>`}).join('');
+
+// PC 앱 설치 (Claude 데스크톱 앱에서만 버튼 표시, 파일로 열면 숨김)
+(window.claude?.use?.('desktop')||Promise.resolve(null)).then(async d=>{
+ if(!d)return;
+ if(d.app){try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#c8371e';x.beginPath();x.roundRect(0,0,256,256,56);x.fill();x.fillStyle='#fff';x.font='bold 120px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('₩',128,120);x.font='bold 40px sans-serif';x.fillText('지원사업',128,200);d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch(_){}return}
+ const box=$('appBtn'),show=s=>{const open=s==='installed'&&d.install.open;if(s==='available'||open){box.innerHTML=`<button type="button" class="appbtn">${open?'PC 앱 열기':'PC 앱으로 설치'}</button>`;box.firstChild.onclick=()=>d.install[open?'open':'request']().then(r=>{if(r==='installed')box.innerHTML='<span class="basis">설치 중 · 설치된 앱에서 열어 주세요</span>'}).catch(()=>{})}else box.innerHTML=''};
+ show(await d.install?.state?.().catch(()=>'unavailable'));
+});
+intro();
+}
+</script>
+</body>
+</html>
